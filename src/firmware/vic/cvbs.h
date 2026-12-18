@@ -13,7 +13,7 @@
  void cvbs_init(void);
  void cvbs_task(void);
 
-#define CVBS_FIFO_LEN_BITS 8
+#define CVBS_FIFO_LEN_BITS 9
 #define CVBS_FIFO_LEN (1<<CVBS_FIFO_LEN_BITS)
 
 extern volatile uint32_t cvbs_fifo[CVBS_FIFO_LEN];
