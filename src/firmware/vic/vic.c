@@ -85,6 +85,8 @@ void vic_pio_init(void) {
             break;
         case(VIC_MODE_VIC44_PAL):
         case(VIC_MODE_TEST_VIC44_PAL):
+        case(VIC_MODE_VIC44_PAL_SVIDEO):
+        case(VIC_MODE_TEST_VIC44_PAL_SVIDEO):
             offset = pio_add_program(VIC_PIO, &clkgen_pal_program);
             config = clkgen_pal_program_get_default_config(offset);
             dot_div = 36;
@@ -118,6 +120,7 @@ void vic_splash_init() {
         case(VIC_MODE_PAL):
         case(VIC_MODE_PAL_SVIDEO):
         case(VIC_MODE_VIC44_PAL):
+        case(VIC_MODE_VIC44_PAL_SVIDEO):
         default:
             xram[0x1000] = 0x0C;    // Screen Origin X = 12 (PAL)
             xram[0x1001] = 0x26;    // Screen Origin Y = 38 (PAL)
@@ -196,6 +199,7 @@ void vic_init(void) {
             multicore_launch_core1(vic_core1_loop_ntsc);
             break;
         case(VIC_MODE_VIC44_PAL):
+        case(VIC_MODE_VIC44_PAL_SVIDEO):
             //TODO DVI mode for VIC44
             vic_dvi_init_pal();
             multicore_launch_core1(vic44_core1_loop_pal);

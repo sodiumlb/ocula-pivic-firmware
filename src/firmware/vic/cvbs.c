@@ -245,6 +245,8 @@ void cvbs_pio_mode_init(void){
          break;
       case(VIC_MODE_PAL_SVIDEO):
       case(VIC_MODE_TEST_PAL_SVIDEO):
+      case(VIC_MODE_VIC44_PAL_SVIDEO):
+      case(VIC_MODE_TEST_VIC44_PAL_SVIDEO):
          is_svideo = true;
       case(VIC_MODE_PAL):
       case(VIC_MODE_TEST_PAL):
@@ -278,7 +280,7 @@ void cvbs_pio_mode_init(void){
       }
       for(uint32_t i = 0; i < CVBS_PIN_COUNT; i++){
          pio_gpio_init(CVBS_PIO, pin_base+i);
-         //gpio_set_drive_strength(CVBS_PIN_BASE+i, GPIO_DRIVE_STRENGTH_2MA);
+         gpio_set_drive_strength(pin_base+i, GPIO_DRIVE_STRENGTH_12MA);
          gpio_set_slew_rate(pin_base+i, GPIO_SLEW_RATE_FAST);
       }
       gpio_set_pulls(CVBS_SYNC_PIN, false, false); //Not used for direct CVBS
@@ -700,6 +702,19 @@ bool cvbs_calc_palette(uint8_t mode, cvbs_palette_t *src){
          cvbs_burst_cmd_even = cvbs_colour_to_burst_pal(src->burst, false, false);
          vic44_pal_build_tables();
          break;
+      case(VIC_MODE_VIC44_PAL_SVIDEO):
+      case(VIC_MODE_TEST_VIC44_PAL_SVIDEO):
+         for(int i=0; i<16; i++){
+            col = src->colours[i];
+            cvbs_palette[0][i] = cvbs_colour_to_pixel_vic44_pal(col,true,true,false);
+            cvbs_palette[1][i] = cvbs_colour_to_pixel_vic44_pal(col,true,true,true);
+            cvbs_palette[2][i] = cvbs_colour_to_pixel_vic44_pal(col,false,true,false);
+            cvbs_palette[3][i] = cvbs_colour_to_pixel_vic44_pal(col,false,true,true);   
+         }
+         cvbs_burst_cmd_odd  = cvbs_colour_to_burst_pal(src->burst, true, true);
+         cvbs_burst_cmd_even = cvbs_colour_to_burst_pal(src->burst, false, true);
+         vic44_pal_build_tables();
+         break;
       default:
          return false;
    }
@@ -754,6 +769,8 @@ bool cvbs_load_palette(uint8_t mode, const char *path){
             case(VIC_MODE_TEST_PAL):
             case(VIC_MODE_VIC44_PAL):
             case(VIC_MODE_TEST_VIC44_PAL):
+            case(VIC_MODE_VIC44_PAL_SVIDEO):
+            case(VIC_MODE_TEST_VIC44_PAL_SVIDEO):
                memcpy(&cvbs_source_palette, &palette_default_pal, sizeof(cvbs_palette_t));
                break;
          default:
@@ -806,6 +823,7 @@ void cvbs_init(void){
          multicore_launch_core1(cvbs_test_loop_ntsc);
          break;
       case(VIC_MODE_TEST_VIC44_PAL):
+      case(VIC_MODE_TEST_VIC44_PAL_SVIDEO):
          multicore_launch_core1(cvbs_test_loop_pal44);
          break;
       default:             //Don't run test screens in normal modes
