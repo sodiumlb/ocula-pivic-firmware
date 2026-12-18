@@ -184,10 +184,11 @@ void vic44_core1_loop_pal(void) {
     vic44_pal_build_tables();
 
     //FIFO Back pressure. Preemtively added - uncomment and adjust if chroma stretching issues show up
-    cvbs_push_cmd(CVBS_CMD_PAL_DC_RUN( 9,6)); 
-    cvbs_push_cmd(CVBS_CMD_PAL_DC_RUN( 9,6)); 
-    cvbs_push_cmd(CVBS_CMD_PAL_DC_RUN( 9,6)); 
-    cvbs_push_cmd(CVBS_CMD_PAL_DC_RUN( 9,6)); 
+    cvbs_push_cmd(CVBS_CMD_PAL_DC_RUN( 9,10)); 
+    cvbs_push_cmd(CVBS_CMD_PAL_DC_RUN( 9,10)); 
+    cvbs_push_cmd(CVBS_CMD_PAL_DC_RUN( 9,10)); 
+    cvbs_push_cmd(CVBS_CMD_PAL_DC_RUN( 9,10)); 
+    cvbs_push_cmd(CVBS_CMD_PAL_DC_RUN( 9,10)); 
     cvbs_fifo_enable();
 
     while (1) {
